@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR code OBLIQUE</title>
+<style>body{font-family:system-ui,sans-serif;text-align:center;padding:40px;background:#fff}#qr{display:inline-block;padding:32px}</style>
+</head>
+<body>
+<h1>QR code — CHROMA / 01</h1>
+<div id="qr"></div>
+<p>Clic droit sur le QR code, puis « Enregistrer l'image sous ».</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+new QRCode(document.getElementById('qr'), {text: 'https://relaxttv5.github.io/oblique-fabrication/', width: 512, height: 512, correctLevel: QRCode.CorrectLevel.M});
+</script>
+</body>
+</html>
