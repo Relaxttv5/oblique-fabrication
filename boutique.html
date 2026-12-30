@@ -41,6 +41,8 @@ summary{font-size:20px;cursor:pointer}details p{padding-top:12px;opacity:.8}
 #gate{position:fixed;inset:0;z-index:10;background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:26px;align-items:center;justify-content:center;transition:opacity .8s,visibility .8s}
 #gate.off{opacity:0;visibility:hidden}#gate h2{font-size:14vw;margin:0}
 #gate .full{background:#fff;color:#000}
+#fade{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+#fade.on{opacity:1}
 #err{position:fixed;z-index:9;bottom:0;left:0;right:0;background:#a40000;color:#fff;padding:12px;display:none}
 @media(max-width:700px){section{align-items:flex-end;padding-bottom:12vh}.txt{background:#ffffffb8;padding:18px;border-radius:14px}header button{padding:7px 10px}}
 </style>
@@ -49,12 +51,13 @@ summary{font-size:20px;cursor:pointer}details p{padding-top:12px;opacity:.8}
 <body>
 <div id="gate"><h2>OBLIQUE</h2><button class="full" id="enter">Entrer</button></div>
 <canvas id="c" aria-hidden="true"></canvas>
+<div id="fade" aria-hidden="true"></div>
 <header><b>OBLIQUE</b><button id="snd" aria-pressed="true">Son : oui</button><button id="cartB">Panier (0)</button><button id="menuB">Menu</button></header>
 <main>
 <section id="hero"><h1>OBLIQUE</h1><div class="bar"><div><strong id="name"></strong><br><span>Prix à définir</span></div><div class="row"><button id="prev" aria-label="T-shirt précédent">←</button><span class="row" id="dots"></span><button id="next" aria-label="T-shirt suivant">→</button></div><div class="row"><span class="row" id="sizes"></span><button class="full add">Ajouter au panier</button></div></div></section>
 <section><div class="txt"><h2>Le col</h2><p>Une côte épaisse qui garde sa ligne. Texte provisoire.</p></div></section>
 <section><div class="txt"><h2>La matière</h2><p>Un jersey dense, 240 g/m² (provisoire), dont on voit la maille de près.</p></div></section>
-<section><div class="txt"><h2>L'étiquette</h2><p>Un QR code cousu en bas du t-shirt. Il ouvre la fiche de fabrication.</p></div></section>
+<section><div class="txt"><h2>L'étiquette</h2><p>Une étiquette d'entretien cousue sur le côté du t-shirt, avec le QR code. Il ouvre la fiche de fabrication.</p></div></section>
 <section><div class="txt"><h2>Le dos</h2><p>Une coupe ample et des épaules tombantes, pensées pour le mouvement.</p></div></section>
 <section><div class="giant">EN BIAIS</div></section>
 <section id="rang"><h2>Collection<br>sans fin</h2></section>
@@ -111,7 +114,7 @@ const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironm
 const key=new T.DirectionalLight('#fff',2);key.position.set(-3,4,4);scene.add(key);
 const rim=new T.DirectionalLight('#fff',1);rim.position.set(4,2,-3);scene.add(rim);
 
-// ---------- T-shirt : surfaces continues, donc sans trou ni cassure ----------
+// ---------- T-shirt : surfaces continues, manches raccordées au corps ----------
 function grid(nu,nv,f,wrap){
   const p=[],uv=[],ix=[];
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(...f(i/nu,j/nv));uv.push(i/nu,j/nv)}
@@ -121,30 +124,35 @@ function grid(nu,nv,f,wrap){
   return g}
 function torso(a,v,o=0){
   const s=Math.max(0,(v-.72)/.28),b=Math.min(1,v/.72),front=Math.max(0,Math.cos(a));
-  const fold=(.02*Math.sin(a*6+v*5)+.012*Math.sin(a*11-v*9))*(1-b*.65)*(1-s);
+  const fold=(.015*Math.sin(a*6+v*5)+.008*Math.sin(a*11-v*9))*(1-b*.65)*(1-s);
   const w=.27+.47*(1-Math.pow(s,1.35))+.03*(1-b)+fold+o,d=.27-.09*s+fold+o;
   const y=-1.15+1.8*b+.33*Math.pow(s,.8)-.2*s*s*Math.pow(front,1.5);
   return[Math.sin(a)*w,y,Math.cos(a)*d]}
 const PI=Math.PI;
 function sleeve(m){
-  const S=[.5*m,.58],E=[1.1*m,-.02],l=Math.hypot(E[0]-S[0],E[1]-S[1]),dx=(E[0]-S[0])/l,dy=(E[1]-S[1])/l;
-  return grid(56,28,(u,v)=>{const a=(u-.5)*2*PI,f=.014*Math.sin(a*4+v*8)+.008*Math.sin(a*7-v*13),q=Math.sin(a)*(.27+.02*v+f),z=Math.cos(a)*(.2+.03*v+f);
+  // Manche : part de l'épaule du corps (même point que le haut du torse) et s'évase vers l'extérieur
+  const S=[.42*m,.5],E=[1.02*m,-.1],l=Math.hypot(E[0]-S[0],E[1]-S[1]),dx=(E[0]-S[0])/l,dy=(E[1]-S[1])/l;
+  return grid(56,28,(u,v)=>{const a=(u-.5)*2*PI,f=.01*Math.sin(a*4+v*8),r=(.2+.08*v)*(1-.1*v)+f,q=Math.sin(a)*r,z=Math.cos(a)*(.2+.03*v);
     return[S[0]+(E[0]-S[0])*v+dy*q,S[1]+(E[1]-S[1])*v-dx*q,z]},true)}
 const collar=grid(96,12,(u,v)=>{const a=(u-.5)*2*PI,b=v*2*PI,c=torso(a,1),o=Math.cos(b)*.02;return[c[0]+Math.sin(a)*o,c[1]+Math.sin(b)*.045,c[2]+Math.cos(a)*o]},true);
 const hem=grid(128,8,(u,v)=>{const a=(u-.5)*2*PI,b=v*2*PI,c=torso(a,.02,Math.cos(b)*.007);c[1]+=Math.sin(b)*.035;return c},true);
 const cloth=mergeGeometries([grid(144,90,(u,v)=>torso((u-.5)*2*PI,v),true),sleeve(1),sleeve(-1),collar,hem]);
 const patch=(a0,a1,v0,v1,o)=>grid(24,12,(u,v)=>torso(a0+(a1-a0)*u,v0+(v1-v0)*v,o));
-const gLogo=patch(-.42,.42,.57,.65,.006),gTag=patch(-.62,-.3,.06,.2,.012),gNeck=patch(PI+.32,PI-.32,.88,.96,-.022);
+const gLogo=patch(-.42,.42,.57,.65,.006),gNeck=patch(PI+.32,PI-.32,.88,.96,-.022);
+// Étiquette d'entretien : cousue sur le côté gauche (ourlet), comme sur la photo de référence
+const gCare=grid(12,12,(u,v)=>{const a=-PI/2+(u-.5)*.7,vv=.12+.2*v;return torso(a,vv,.012)},false);
 
 // ---------- Textures dessinées dans le navigateur ----------
 function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t}
-const knit=tex(64,64,(g,w,h)=>{g.fillStyle='#555';g.fillRect(0,0,w,h);g.lineWidth=5;g.lineCap='round';for(let y=0;y<64;y+=16)for(let x=0;x<64;x+=16){g.strokeStyle='#ddd';g.beginPath();g.moveTo(x+2,y+2);g.lineTo(x+8,y+12);g.lineTo(x+14,y+2);g.stroke()}});
-knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(70,50);
+const knit=tex(64,64,(g,w,h)=>{g.fillStyle='#555';g.fillRect(0,0,w,h);g.lineWidth=3;g.lineCap='round';for(let y=0;y<64;y+=8)for(let x=0;x<64;x+=8){g.strokeStyle='#ddd';g.beginPath();g.moveTo(x+1,y+1);g.lineTo(x+4,y+6);g.lineTo(x+7,y+1);g.stroke()}});
+knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(90,70);
 const logo=ink=>{const t=tex(1024,256,(g,w,h)=>{g.fillStyle=ink;g.font='900 190px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('OBLIQUE',w/2,h/2,w-30)});t.colorSpace=T.SRGBColorSpace;return t};
 const logoDark=logo('#171717'),logoLight=logo('#fff');
 const neck=tex(512,220,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#111';g.textAlign='center';g.font='900 80px Arial';g.fillText('OBLIQUE',w/2,110);g.font='36px Arial';g.fillText('TAILLE M',w/2,175)});
-const tag=tex(512,640,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);const q=$('#qr canvas');if(q){g.imageSmoothingEnabled=false;g.drawImage(q,56,50,400,400)}g.fillStyle='#111';g.textAlign='center';g.font='900 62px Arial';g.fillText('OBLIQUE',w/2,535);g.font='32px Arial';g.fillText('SCANNEZ-MOI',w/2,590)});
-neck.colorSpace=tag.colorSpace=T.SRGBColorSpace;
+// Étiquette tissée noire au col (comme le mockup), et étiquette d'entretien blanche avec QR sur le côté
+const collarTag=tex(512,160,(g,w,h)=>{g.fillStyle='#161616';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='900 64px Arial';g.fillText('OBLIQUE',w/2,90);g.font='26px Arial';g.fillText('PREMIUM',w/2,135)});
+const care=tex(512,512,(g,w,h)=>{g.fillStyle='#f7f7f5';g.fillRect(0,0,w,h);const q=$('#qr canvas');if(q){g.imageSmoothingEnabled=false;g.drawImage(q,96,40,320,320)}g.fillStyle='#111';g.textAlign='center';g.font='900 46px Arial';g.fillText('OBLIQUE',w/2,420);g.font='26px Arial';g.fillText('SCANNEZ-MOI',w/2,462);g.font='22px Arial';g.fillText('30°C · envers · ne pas sécher',w/2,498)});
+neck.colorSpace=collarTag.colorSpace=care.colorSpace=T.SRGBColorSpace;
 
 // ---------- Tissu : l'avant et l'arrière bougent ensemble, ils ne se traversent pas ----------
 function fabric(opts,U){const m=new T.MeshPhysicalMaterial({roughness:.88,side:T.DoubleSide,envMapIntensity:.65,...opts});
@@ -158,10 +166,10 @@ float k0=smoothstep(.95,-1.1,position.y);transformed.z+=h0+uW*k0*k0;`)};
   m.customProgramCacheKey=()=>'oblique';return m}
 function shirt(i,full){
   const U={uT:{value:0},uA:{value:.05},uW:{value:0}},g=new T.Group(),dark=j=>j==0;
-  const m=fabric({color:P[i].c,bumpMap:knit,bumpScale:.6,sheen:.35,sheenRoughness:.6},U);
+  const m=fabric({color:P[i].c,bumpMap:knit,bumpScale:.35,sheen:.35,sheenRoughness:.6},U);
   const l=fabric({map:dark(i)?logoDark:logoLight,transparent:true,depthWrite:false,side:T.FrontSide},U);
   g.add(new T.Mesh(cloth,m),new T.Mesh(gLogo,l));
-  if(full)g.add(new T.Mesh(gTag,fabric({map:tag},U)),new T.Mesh(gNeck,fabric({map:neck},U)));
+  if(full)g.add(new T.Mesh(gCare,fabric({map:care},U)),new T.Mesh(gNeck,fabric({map:collarTag},U)));
   g.traverse(o=>o.frustumCulled=false);
   g.userData={U,set:j=>{m.color.set(P[j].c);l.map=dark(j)?logoDark:logoLight}};return g}
 const hero=shirt(0,true);scene.add(hero);
@@ -171,7 +179,7 @@ const N=innerWidth<700?13:21,GAP=.68,ANG=1.02,row=new T.Group(),items=[];
 for(let i=0;i<N;i++){const s=shirt(i%4,false);s.userData.slot=i;s.userData.a=0;s.userData.v=0;s.userData.col=i%4;row.add(s);items.push(s)}
 scene.add(row);
 
-// Poses, une par section : point visé, échelle, rotation, décalage
+// Poses, une par section. Les dernières sont plus inclinées pour la rangée.
 const Z=[{t:[0,-.05],s:1,r:0,o:0},{t:[0,.72],s:2.3,r:-.25,o:1},{t:[.1,.1],s:3.1,r:.3,o:1},{t:[-.33,-.92],s:3.3,r:.35,o:1},{t:[0,0],s:1.15,r:PI,o:1},{t:[0,0],s:1.1,r:2*PI-.35,o:0},{t:[0,-5],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0}];
 const secs=$$('main section');let cen=[],W=1,H=1;
 function size3(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.position.z=W/H<.8?8.2:6;cam.updateProjectionMatrix();cen=secs.map(s=>s.offsetTop+s.offsetHeight/2)}
@@ -179,38 +187,42 @@ addEventListener('resize',size3);addEventListener('load',size3);size3();
 function index(){const y=scrollY+H/2;if(y<=cen[0])return 0;for(let i=1;i<cen.length;i++)if(y<cen[i])return i-1+(y-cen[i-1])/(cen[i]-cen[i-1]);return cen.length-1}
 const mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),mod=(a,n)=>((a%n)+n)%n;
 let intro=calm?1:0,go=false,swap=1,done=true,mx=0,my=0,pvx=0,last=performance.now(),sy0=scrollY,vel=0,sm=0,travel=0,lastSec=0;
+// Boucle : en bas de page, écran noir, retour en haut, puis le t-shirt réapparaît
+const fade=$('#fade');let looping=false;
+function loopBack(){if(looping)return;looping=true;fade.classList.add('on');setTimeout(()=>{scrollTo({top:0,behavior:'auto'});hero.userData.set(cur);setTimeout(()=>{fade.classList.remove('on');looping=false},200)},1300)}
+addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;if(entered&&scrollY>=max-4&&scrollY>sy0-1)loopBack()},{passive:true});
 addEventListener('intro',()=>go=true);addEventListener('swap',()=>{swap=0;done=false});
 addEventListener('pointermove',e=>{const x=e.clientX/W*2-1;pvx+=(x-mx);mx=x;my=e.clientY/H*2-1});
 function frame(now){
   requestAnimationFrame(frame);if(document.hidden)return;
   const dt=Math.min(.033,Math.max(.001,(now-last)/1000));last=now;const t=now/1000;
   vel=mix(vel,(scrollY-sy0)/H/dt,.12);sy0=scrollY;const vv=T.MathUtils.clamp(vel,-3,3);
-  if(go)intro=Math.min(1,intro+dt/1.8);
-  if(swap<1)swap=Math.min(1,swap+dt/.8);
+  if(go)intro=Math.min(1,intro+dt/2.4);
+  if(swap<1)swap=Math.min(1,swap+dt/1.2);
   if(!done&&swap>=.5){hero.userData.set(cur);done=true}
-  sm=mix(sm,index(),calm?1:1-Math.exp(-dt*7));
+  sm=mix(sm,index(),calm?1:1-Math.exp(-dt*3.5));
   const near=Math.round(sm);if(near!=lastSec){lastSec=near;play('section')}
   const i=Math.min(Z.length-2,Math.floor(sm)),k=ease(sm-i),a=Z[i],b=Z[i+1];
   const s=mix(a.s,b.s,k),o=mix(a.o,b.o,k),mob=W<700,I=1-Math.pow(1-intro,3),burst=Math.sin(swap*PI);
-  const ry=mix(a.r,b.r,k)+(calm?0:mx*.18+Math.sin(t*.6)*.05)+(1-I)*-2.4+(swap<1?ease(swap)*2*PI:0);
+  const ry=mix(a.r,b.r,k)+(calm?0:mx*.12+Math.sin(t*.35)*.04)+(1-I)*-2.4+(swap<1?ease(swap)*2*PI:0);
   const tx=mix(a.t[0],b.t[0],k),ty=mix(a.t[1],b.t[1],k);
   hero.scale.setScalar(s*(.6+.4*I)*(1-.12*burst));
-  hero.rotation.set(calm?0:my*.05,ry,0);
+  hero.rotation.set(calm?0:my*.04,ry,0);
   hero.position.set(-tx*Math.cos(ry)*s+o*(mob?0:.85),-ty*s+o*(mob?.75:0)+(1-I)*-3.2,0);
   hero.visible=sm<6.3;
-  const u=hero.userData.U;u.uT.value=calm?0:t;u.uA.value=calm?.02:.045+.1*(1-I)+.09*burst+Math.min(.05,Math.abs(vv)*.03);u.uW.value=calm?0:vv*-.06;
-  // Rangée : chaque vêtement pousse ses voisins
+  const u=hero.userData.U;u.uT.value=calm?0:t*.6;u.uA.value=calm?.02:.03+.06*(1-I)+.06*burst+Math.min(.03,Math.abs(vv)*.02);u.uW.value=calm?0:vv*-.03;
+  // Rangée : chaque vêtement pousse ses voisins, mouvement plus lent
   row.visible=sm>5.05&&sm<7;row.position.y=(sm-6)*4.6;
   if(row.visible){
-    travel+=(calm?0:dt*.28)+vv*dt*.9;const L=N*GAP;
+    travel+=(calm?0:dt*.14)+vv*dt*.5;const L=N*GAP;
     for(const q of items){q.position.x=mod(q.userData.slot*GAP-travel,L)-L/2}
     const line=[...items].sort((m,n)=>m.position.x-n.position.x),half=Math.tan(cam.fov*PI/360)*cam.position.z*cam.aspect;
     line.forEach((q,j)=>{const d=q.userData,l=line[j-1]?.userData.a??d.a,r=line[j+1]?.userData.a??d.a;
       const dist=q.position.x-mx*half,touch=Math.exp(-dist*dist*1.6);
-      d.f=-26*d.a+38*(l+r-2*d.a)-5*d.v+(calm?0:touch*pvx*90+vv*.7)});
-    line.forEach((q,j)=>{const d=q.userData;d.v+=d.f*dt;d.a=T.MathUtils.clamp(d.a+d.v*dt,-.32,.32);
-      q.rotation.set(0,ANG+d.a*.45,0);q.position.z=0;q.position.y=calm?0:Math.sin(q.position.x*.9+t*.8)*.05;q.scale.set(1,1,.72);
-      d.U.uT.value=calm?0:t*.9-q.position.x*.25;d.U.uA.value=calm?.01:.03;d.U.uW.value=d.a*.5});
+      d.f=-14*d.a+22*(l+r-2*d.a)-4*d.v+(calm?0:touch*pvx*50+vv*.4)});
+    line.forEach((q,j)=>{const d=q.userData;d.v+=d.f*dt;d.a=T.MathUtils.clamp(d.a+d.v*dt,-.28,.28);
+      q.rotation.set(0.18,ANG+d.a*.35,0);q.position.z=0;q.position.y=calm?0:Math.sin(q.position.x*.9+t*.4)*.04;q.scale.set(1,1,.72);
+      d.U.uT.value=calm?0:t*.5-q.position.x*.25;d.U.uA.value=calm?.01:.02;d.U.uW.value=d.a*.3});
   }
   pvx*=.8;R.render(scene,cam)}
 window.ready3d=true;requestAnimationFrame(frame);
