@@ -44,6 +44,7 @@ summary{font-size:20px;cursor:pointer}details p{padding-top:12px;opacity:.8}
 #gate .full{background:#fff;color:#000}
 #fade{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
 #fade.on{opacity:1}
+#info{position:fixed;z-index:6;top:66px;left:4vw;font-size:12px;opacity:.7;pointer-events:none}
 #err{position:fixed;z-index:9;bottom:0;left:0;right:0;background:#a40000;color:#fff;padding:12px;display:none}
 @media(max-width:700px){section{align-items:flex-end;padding-bottom:12vh}.txt{background:#ffffffb8;padding:18px;border-radius:14px}header button{padding:7px 10px}}
 </style>
@@ -54,6 +55,7 @@ summary{font-size:20px;cursor:pointer}details p{padding-top:12px;opacity:.8}
 <canvas id="c" aria-hidden="true"></canvas>
 <div id="fade" aria-hidden="true"></div>
 <header><b>OBLIQUE</b><button id="snd" aria-pressed="true">Son : oui</button><button id="cartB">Panier (0)</button><button id="menuB">Menu</button></header>
+<div id="info" role="status">Chargement du modèle 3D…</div>
 <main>
 <section id="hero"><h1>OBLIQUE</h1><div class="bar"><div><strong id="name"></strong><br><span>Prix à définir</span></div><div class="row"><button id="prev" aria-label="T-shirt précédent">←</button><span class="row" id="dots"></span><button id="next" aria-label="T-shirt suivant">→</button></div><div class="row"><span class="row" id="sizes"></span><button class="full add">Ajouter au panier</button></div></div></section>
 <section><div class="txt"><h2>Le col</h2><p>Une côte épaisse qui garde sa ligne. Texte provisoire.</p></div></section>
@@ -107,6 +109,8 @@ setTimeout(()=>{if(!window.ready3d)$('#err').style.display='block'},15000);
 import * as T from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
+import {DecalGeometry} from 'three/addons/geometries/DecalGeometry.js';
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const R=new T.WebGLRenderer({canvas:$('#c'),alpha:true,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
@@ -116,7 +120,7 @@ scene.add(new T.HemisphereLight('#ffffff','#a59c90',1.1));
 const key=new T.DirectionalLight('#fff6ea',2);key.position.set(-3,4,4);scene.add(key);
 const rim=new T.DirectionalLight('#fff',.6);rim.position.set(4,2,-3);scene.add(rim);
 
-// ---------- T-shirt : surfaces continues, manches raccordées au corps ----------
+// ---------- T-shirt de secours, affiché si le modèle 3D ne charge pas ----------
 function grid(nu,nv,f,wrap){
   const p=[],uv=[],ix=[];
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){p.push(...f(i/nu,j/nv));uv.push(i/nu,j/nv)}
@@ -132,7 +136,6 @@ function torso(a,v,o=0){
   return[Math.sin(a)*w,y,Math.cos(a)*d]}
 const PI=Math.PI;
 function sleeve(m){
-  // Manche : part de l'épaule du corps et s'évase vers l'extérieur
   const S=[.42*m,.5],E=[1.02*m,-.1],l=Math.hypot(E[0]-S[0],E[1]-S[1]),dx=(E[0]-S[0])/l,dy=(E[1]-S[1])/l;
   return grid(56,28,(u,v)=>{const a=(u-.5)*2*PI,f=.01*Math.sin(a*4+v*8),r=(.2+.08*v)*(1-.1*v)+f,q=Math.sin(a)*r,z=Math.cos(a)*(.2+.03*v);
     return[S[0]+(E[0]-S[0])*v+dy*q,S[1]+(E[1]-S[1])*v-dx*q,z]},true)}
@@ -141,11 +144,10 @@ const hem=grid(128,8,(u,v)=>{const a=(u-.5)*2*PI,b=v*2*PI,c=torso(a,.02,Math.cos
 const cloth=mergeGeometries([grid(160,110,(u,v)=>torso((u-.5)*2*PI,v),true),sleeve(1),sleeve(-1),collar,hem]);
 const patch=(a0,a1,v0,v1,o)=>grid(24,12,(u,v)=>torso(a0+(a1-a0)*u,v0+(v1-v0)*v,o));
 const gLogo=patch(-.42,.42,.57,.65,.006),gNeck=patch(PI+.32,PI-.32,.88,.96,-.022);
-// Étiquette d'entretien : contre la face INTÉRIEURE du côté. Le haut du dessin est vers l'ourlet,
-// pour que l'étiquette se lise à l'endroit une fois le tissu retourné.
+// Étiquette d'entretien : contre la face intérieure du côté
 const gCare=grid(16,20,(u,v)=>torso(-PI/2+(u-.5)*.72,.15-.11*v,-.014));
 
-// ---------- Textures dessinées dans le navigateur ----------
+// ---------- Textures ----------
 function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t}
 const knit=tex(64,64,(g,w,h)=>{g.fillStyle='#555';g.fillRect(0,0,w,h);g.lineWidth=3;g.lineCap='round';for(let y=0;y<64;y+=8)for(let x=0;x<64;x+=8){g.strokeStyle='#ddd';g.beginPath();g.moveTo(x+1,y+1);g.lineTo(x+4,y+6);g.lineTo(x+7,y+1);g.stroke()}});
 knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(90,70);
@@ -157,10 +159,11 @@ const care=tex(512,740,(g,w,h)=>{g.fillStyle='#f7f7f5';g.fillRect(0,0,w,h);g.fil
   g.font='30px Arial';g.fillText('SCANNEZ-MOI',w/2,545);g.font='26px Arial';g.fillText('Laver à 30 °C, sur l\'envers',w/2,615);g.fillText('Pas de sèche-linge',w/2,655)});
 collarTag.colorSpace=care.colorSpace=T.SRGBColorSpace;
 
-// ---------- Tissu : ondulation, et pli du côté qui se retourne pour montrer l'étiquette ----------
+// ---------- Tissu : ondulation, et pli du côté qui montre l'étiquette ----------
+const HX={value:-.765};
 function fabric(opts,U){const m=new T.MeshPhysicalMaterial({roughness:1,specularIntensity:.2,side:T.DoubleSide,envMapIntensity:.3,...opts});
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-    s.vertexShader=`uniform float uT,uA,uW,uF;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{uX:HX});
+    s.vertexShader=`uniform float uT,uA,uW,uF,uX;
 const float FY=-.8;
 float wv(vec2 p){float k=1.-smoothstep(-1.1,.95,p.y);return uA*k*(.6*sin(p.y*2.4+uT*1.2+p.x*1.1)+.4*sin(p.x*3.1-uT*.8+p.y*1.6));}
 float foldA(vec3 p){float side=(1.-smoothstep(.12,.26,abs(p.z)))*(1.-smoothstep(-.4,-.25,p.x));return uF*2.65*side*(1.-smoothstep(FY-.09,FY+.01,p.y));}
@@ -169,14 +172,14 @@ float e0=.01,h0=wv(position.xy);objectNormal.xy-=vec2(wv(position.xy+vec2(e0,0.)
 float fa=foldA(position),fc=cos(fa),fs=sin(fa);
 objectNormal.xy=vec2(objectNormal.x*fc+objectNormal.y*fs,-objectNormal.x*fs+objectNormal.y*fc);objectNormal=normalize(objectNormal);`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
-if(fa>0.){float px=-.765*sqrt(max(0.,1.-position.z*position.z/.0784));vec2 r=vec2(position.x-px,position.y-FY);
+if(fa>0.){float px=uX*sqrt(max(0.,1.-position.z*position.z/.0784));vec2 r=vec2(position.x-px,position.y-FY);
 transformed.xy=vec2(px+r.x*fc+r.y*fs,FY-r.x*fs+r.y*fc);}
 float k0=1.-smoothstep(-1.1,.95,position.y);transformed.z+=h0+uW*k0*k0;`)};
-  m.customProgramCacheKey=()=>'oblique2';return m}
+  m.customProgramCacheKey=()=>'oblique3';return m}
 function shirt(i,full){
   const U={uT:{value:0},uA:{value:.04},uW:{value:0},uF:{value:0}},g=new T.Group(),dark=j=>j==0;
   const m=fabric({color:P[i].c,bumpMap:knit,bumpScale:.6,sheen:.5,sheenRoughness:.9,sheenColor:new T.Color('#777')},U);
-  const l=fabric({map:dark(i)?logoDark:logoLight,transparent:true,depthWrite:false,side:T.FrontSide},U);
+  const l=fabric({map:dark(i)?logoDark:logoLight,transparent:true,depthWrite:false,side:T.FrontSide,polygonOffset:true,polygonOffsetFactor:-4},U);
   g.add(new T.Mesh(cloth,m),new T.Mesh(gLogo,l));
   if(full){const tag=new T.Mesh(gCare,fabric({map:care},U));tag.visible=false;g.userData.tag=tag;g.add(tag,new T.Mesh(gNeck,fabric({map:collarTag},U)))}
   g.traverse(o=>o.frustumCulled=false);
@@ -188,7 +191,40 @@ const N=innerWidth<700?13:21,GAP=.68,ANG=1.02,row=new T.Group(),items=[];
 for(let i=0;i<N;i++){const s=shirt(i%4,false);s.userData.slot=i;s.userData.a=0;s.userData.v=0;row.add(s);items.push(s)}
 scene.add(row);
 
-// Poses, une par section. La 4e montre le côté gauche, où le tissu se plie.
+// ---------- Votre modèle : Classic T-shirt.obj ----------
+function useModel(obj){
+  const parts=[];obj.updateMatrixWorld(true);
+  obj.traverse(o=>{if(!o.isMesh)return;const src=o.geometry,g=new T.BufferGeometry();
+    g.setAttribute('position',src.attributes.position.clone());
+    if(!src.attributes.normal)src.computeVertexNormals();
+    g.setAttribute('normal',src.attributes.normal.clone());g.applyMatrix4(o.matrixWorld);parts.push(g)});
+  const g=mergeGeometries(parts),box=new T.Box3(),dim=new T.Vector3(),c=new T.Vector3();
+  g.computeBoundingBox();g.boundingBox.getSize(dim);
+  if(dim.z>dim.y)g.rotateX(-PI/2); // modèle exporté avec l'axe Z vers le haut
+  g.computeBoundingBox();box.copy(g.boundingBox);box.getSize(dim);box.getCenter(c);
+  const k=2.13/dim.y;g.translate(-c.x,-c.y,-c.z);g.scale(k,k,k);g.translate(0,-.09,0);
+  const p=g.attributes.position,uv=new Float32Array(p.count*2);
+  for(let i=0;i<p.count;i++){uv[i*2]=p.getX(i)/2.2+.5;uv[i*2+1]=p.getY(i)/2.2+.5}
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));g.computeBoundingSphere();g.computeBoundingBox();
+  const mesh=new T.Mesh(g,new T.MeshBasicMaterial({side:T.DoubleSide})),ray=new T.Raycaster();
+  const hit=(x,y,z,dx,dz)=>{ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,0,dz));return ray.intersectObject(mesh)[0]?.point};
+  const front=hit(0,.22,3,0,-1),side=hit(-3,-.8,0,1,0),back=hit(0,.68,0,0,-1);
+  const logoGeo=front?new DecalGeometry(mesh,new T.Vector3(0,.22,front.z),new T.Euler(),new T.Vector3(.68,.17,.24)):gLogo;
+  let careGeo=gCare,neckGeo=gNeck;
+  if(side){HX.value=side.x;careGeo=grid(4,6,(u,v)=>{const y=-.78-.27*v,z=(u-.5)*.2,q=hit(-3,y,z,1,0);return[(q?q.x:side.x)+.015,y,z]})}
+  if(back)neckGeo=grid(4,2,(u,v)=>{const x=(u-.5)*.26,y=.64+.08*v,q=hit(x,y,0,0,-1);return[x,y,(q?q.z:back.z)+.012]});
+  [hero,...items].forEach((s,i)=>{
+    // rangée : modèle complet seulement s'il est assez léger pour rester fluide
+    if(i&&p.count/3*N>1.5e6)return;
+    s.children[0].geometry=g;s.children[1].geometry=logoGeo;
+    if(!i){s.children[2].geometry=careGeo;s.children[3].geometry=neckGeo}});
+}
+new OBJLoader().load('Classic%20T-shirt.obj',
+  obj=>{try{useModel(obj);$('#info').textContent=''}catch(e){console.error(e);$('#info').textContent='Modèle 3D illisible : t-shirt de secours affiché.'}},
+  e=>{if(e.total)$('#info').textContent='Chargement du modèle 3D… '+Math.min(99,Math.round(e.loaded/e.total*100))+' %'},
+  e=>{console.error(e);$('#info').textContent='Modèle 3D introuvable : t-shirt de secours affiché.'});
+
+// Poses, une par section
 const Z=[{t:[0,-.05],s:1,r:0,o:0},{t:[0,.72],s:2.3,r:-.25,o:1},{t:[.1,.1],s:3.1,r:.3,o:1},{t:[-.77,-.68],s:2.5,r:1.3,o:1},{t:[0,0],s:1.15,r:PI,o:1},{t:[0,0],s:1.1,r:2*PI-.35,o:0},{t:[0,-5],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0}];
 const secs=$$('main section');let cen=[],W=1,H=1;
 function size3(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.position.z=W/H<.8?8.2:6;cam.updateProjectionMatrix();cen=secs.map(s=>s.offsetTop+s.offsetHeight/2)}
@@ -209,7 +245,6 @@ function frame(now){
   if(go&&!looping)intro=Math.min(1,intro+dt/4.2);
   if(swap<1)swap=Math.min(1,swap+dt/2.6);
   if(!done&&swap>=.5){hero.userData.set(cur);done=true}
-  // Double lissage : départ et arrivée en douceur
   aim=mix(aim,index(),sl(4));sm=mix(sm,aim,sl(3));lx=mix(lx,mx,sl(2.2));ly=mix(ly,my,sl(2.2));
   const near=Math.round(sm);if(near!=lastSec){lastSec=near;play('section')}
   const i=Math.min(Z.length-2,Math.floor(sm)),k=ease(sm-i),a=Z[i],b=Z[i+1];
@@ -220,11 +255,9 @@ function frame(now){
   hero.rotation.set(calm?0:ly*.03,ry,0);
   hero.position.set(-tx*Math.cos(ry)*s+o*(mob?0:.85),-ty*s+o*(mob?.75:0)+(1-I)*-2.6,0);
   hero.visible=sm<6.3;
-  // Le tissu se soulève à l'approche de la section, puis se referme
   fold=mix(fold,T.MathUtils.smoothstep(1-Math.abs(sm-3),.45,.92),sl(2));
   const u=hero.userData.U;hero.userData.tag.visible=fold>.02;u.uF.value=fold;
   u.uT.value=calm?0:t*.45;u.uA.value=calm?.015:(.025+.035*(1-I)+.03*burst+Math.min(.02,Math.abs(vv)*.012))*(1-.7*fold);u.uW.value=calm?0:vv*-.02;
-  // Rangée : chaque vêtement pousse ses voisins, en douceur
   row.visible=sm>5.05&&sm<7;row.position.y=(sm-6)*4.6;
   if(row.visible){
     travel+=(calm?0:dt*.09)+vv*dt*.3;const L=N*GAP;
