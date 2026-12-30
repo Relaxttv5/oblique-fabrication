@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0}
 :root{--bg:#e9e4dc;--ink:#15140f}
-body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .8s;overflow-x:hidden}
+body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background 1.8s ease;overflow-x:hidden}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid currentColor;border-radius:99px;padding:11px 20px}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2456ff;outline-offset:3px}
@@ -15,7 +15,7 @@ button.full{background:var(--ink);color:#fff;border-color:var(--ink)}
 header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:16px 4vw}
 header b{font-size:22px;letter-spacing:-.04em;margin-right:auto}
 header button{padding:8px 14px;font-size:14px;background:#ffffff80}
-section{position:relative;min-height:130vh;padding:0 6vw;display:flex;align-items:center}
+section{position:relative;min-height:150vh;padding:0 6vw;display:flex;align-items:center}
 .txt{position:relative;z-index:2;max-width:400px}
 h1,h2{font-weight:800;letter-spacing:-.05em;line-height:.92;text-transform:uppercase}
 h2{font-size:clamp(36px,5vw,72px);margin-bottom:18px}
@@ -26,6 +26,7 @@ p{line-height:1.5}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dot{width:34px;height:34px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
 .dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#etiq{min-height:200vh}
 #rang{min-height:200vh;align-items:flex-start}
 #rang h2{position:sticky;top:90px;z-index:2}
 #fab{gap:6vw;flex-wrap:wrap;align-content:center}
@@ -33,15 +34,15 @@ p{line-height:1.5}
 #faq{z-index:2;background:var(--ink);color:#fff;min-height:100vh;display:block;padding-top:14vh;padding-bottom:8vh}
 details{border-top:1px solid #fff5;padding:22px 0;max-width:800px}
 summary{font-size:20px;cursor:pointer}details p{padding-top:12px;opacity:.8}
-.panel{position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(400px,100%);background:#fff;padding:26px;transform:translateX(100%);visibility:hidden;transition:.45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:16px;overflow:auto}
+.panel{position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(400px,100%);background:#fff;padding:26px;transform:translateX(100%);visibility:hidden;transition:.7s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:16px;overflow:auto}
 .panel.on{transform:none;visibility:visible}
 .panel a{font-size:28px;font-weight:700;color:inherit;text-decoration:none}
 .item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding:10px 0}
 .size[aria-pressed=true]{background:var(--ink);color:#fff}
-#gate{position:fixed;inset:0;z-index:10;background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:26px;align-items:center;justify-content:center;transition:opacity .8s,visibility .8s}
+#gate{position:fixed;inset:0;z-index:10;background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:26px;align-items:center;justify-content:center;transition:opacity 1.4s ease,visibility 1.4s}
 #gate.off{opacity:0;visibility:hidden}#gate h2{font-size:14vw;margin:0}
 #gate .full{background:#fff;color:#000}
-#fade{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s ease}
+#fade{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
 #fade.on{opacity:1}
 #err{position:fixed;z-index:9;bottom:0;left:0;right:0;background:#a40000;color:#fff;padding:12px;display:none}
 @media(max-width:700px){section{align-items:flex-end;padding-bottom:12vh}.txt{background:#ffffffb8;padding:18px;border-radius:14px}header button{padding:7px 10px}}
@@ -57,7 +58,7 @@ summary{font-size:20px;cursor:pointer}details p{padding-top:12px;opacity:.8}
 <section id="hero"><h1>OBLIQUE</h1><div class="bar"><div><strong id="name"></strong><br><span>Prix à définir</span></div><div class="row"><button id="prev" aria-label="T-shirt précédent">←</button><span class="row" id="dots"></span><button id="next" aria-label="T-shirt suivant">→</button></div><div class="row"><span class="row" id="sizes"></span><button class="full add">Ajouter au panier</button></div></div></section>
 <section><div class="txt"><h2>Le col</h2><p>Une côte épaisse qui garde sa ligne. Texte provisoire.</p></div></section>
 <section><div class="txt"><h2>La matière</h2><p>Un jersey dense, 240 g/m² (provisoire), dont on voit la maille de près.</p></div></section>
-<section><div class="txt"><h2>L'étiquette</h2><p>Une étiquette d'entretien cousue sur le côté du t-shirt, avec le QR code. Il ouvre la fiche de fabrication.</p></div></section>
+<section id="etiq"><div class="txt"><h2>À l'intérieur</h2><p>Soulevez le tissu : l'étiquette d'entretien est cousue à l'intérieur, sur le côté. Son QR code ouvre la fiche de fabrication.</p></div></section>
 <section><div class="txt"><h2>Le dos</h2><p>Une coupe ample et des épaules tombantes, pensées pour le mouvement.</p></div></section>
 <section><div class="giant">EN BIAIS</div></section>
 <section id="rang"><h2>Collection<br>sans fin</h2></section>
@@ -111,8 +112,9 @@ const R=new T.WebGLRenderer({canvas:$('#c'),alpha:true,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,60);
 const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
-const key=new T.DirectionalLight('#fff',2);key.position.set(-3,4,4);scene.add(key);
-const rim=new T.DirectionalLight('#fff',1);rim.position.set(4,2,-3);scene.add(rim);
+scene.add(new T.HemisphereLight('#ffffff','#a59c90',1.1));
+const key=new T.DirectionalLight('#fff6ea',2);key.position.set(-3,4,4);scene.add(key);
+const rim=new T.DirectionalLight('#fff',.6);rim.position.set(4,2,-3);scene.add(rim);
 
 // ---------- T-shirt : surfaces continues, manches raccordées au corps ----------
 function grid(nu,nv,f,wrap){
@@ -130,17 +132,18 @@ function torso(a,v,o=0){
   return[Math.sin(a)*w,y,Math.cos(a)*d]}
 const PI=Math.PI;
 function sleeve(m){
-  // Manche : part de l'épaule du corps (même point que le haut du torse) et s'évase vers l'extérieur
+  // Manche : part de l'épaule du corps et s'évase vers l'extérieur
   const S=[.42*m,.5],E=[1.02*m,-.1],l=Math.hypot(E[0]-S[0],E[1]-S[1]),dx=(E[0]-S[0])/l,dy=(E[1]-S[1])/l;
   return grid(56,28,(u,v)=>{const a=(u-.5)*2*PI,f=.01*Math.sin(a*4+v*8),r=(.2+.08*v)*(1-.1*v)+f,q=Math.sin(a)*r,z=Math.cos(a)*(.2+.03*v);
     return[S[0]+(E[0]-S[0])*v+dy*q,S[1]+(E[1]-S[1])*v-dx*q,z]},true)}
 const collar=grid(96,12,(u,v)=>{const a=(u-.5)*2*PI,b=v*2*PI,c=torso(a,1),o=Math.cos(b)*.02;return[c[0]+Math.sin(a)*o,c[1]+Math.sin(b)*.045,c[2]+Math.cos(a)*o]},true);
 const hem=grid(128,8,(u,v)=>{const a=(u-.5)*2*PI,b=v*2*PI,c=torso(a,.02,Math.cos(b)*.007);c[1]+=Math.sin(b)*.035;return c},true);
-const cloth=mergeGeometries([grid(144,90,(u,v)=>torso((u-.5)*2*PI,v),true),sleeve(1),sleeve(-1),collar,hem]);
+const cloth=mergeGeometries([grid(160,110,(u,v)=>torso((u-.5)*2*PI,v),true),sleeve(1),sleeve(-1),collar,hem]);
 const patch=(a0,a1,v0,v1,o)=>grid(24,12,(u,v)=>torso(a0+(a1-a0)*u,v0+(v1-v0)*v,o));
 const gLogo=patch(-.42,.42,.57,.65,.006),gNeck=patch(PI+.32,PI-.32,.88,.96,-.022);
-// Étiquette d'entretien : cousue sur le côté gauche (ourlet), comme sur la photo de référence
-const gCare=grid(12,12,(u,v)=>{const a=-PI/2+(u-.5)*.7,vv=.12+.2*v;return torso(a,vv,.012)},false);
+// Étiquette d'entretien : contre la face INTÉRIEURE du côté. Le haut du dessin est vers l'ourlet,
+// pour que l'étiquette se lise à l'endroit une fois le tissu retourné.
+const gCare=grid(16,20,(u,v)=>torso(-PI/2+(u-.5)*.72,.15-.11*v,-.014));
 
 // ---------- Textures dessinées dans le navigateur ----------
 function tex(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t}
@@ -148,83 +151,93 @@ const knit=tex(64,64,(g,w,h)=>{g.fillStyle='#555';g.fillRect(0,0,w,h);g.lineWidt
 knit.wrapS=knit.wrapT=T.RepeatWrapping;knit.repeat.set(90,70);
 const logo=ink=>{const t=tex(1024,256,(g,w,h)=>{g.fillStyle=ink;g.font='900 190px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('OBLIQUE',w/2,h/2,w-30)});t.colorSpace=T.SRGBColorSpace;return t};
 const logoDark=logo('#171717'),logoLight=logo('#fff');
-const neck=tex(512,220,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#111';g.textAlign='center';g.font='900 80px Arial';g.fillText('OBLIQUE',w/2,110);g.font='36px Arial';g.fillText('TAILLE M',w/2,175)});
-// Étiquette tissée noire au col (comme le mockup), et étiquette d'entretien blanche avec QR sur le côté
 const collarTag=tex(512,160,(g,w,h)=>{g.fillStyle='#161616';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.textAlign='center';g.font='900 64px Arial';g.fillText('OBLIQUE',w/2,90);g.font='26px Arial';g.fillText('PREMIUM',w/2,135)});
-const care=tex(512,512,(g,w,h)=>{g.fillStyle='#f7f7f5';g.fillRect(0,0,w,h);const q=$('#qr canvas');if(q){g.imageSmoothingEnabled=false;g.drawImage(q,96,40,320,320)}g.fillStyle='#111';g.textAlign='center';g.font='900 46px Arial';g.fillText('OBLIQUE',w/2,420);g.font='26px Arial';g.fillText('SCANNEZ-MOI',w/2,462);g.font='22px Arial';g.fillText('30°C · envers · ne pas sécher',w/2,498)});
-neck.colorSpace=collarTag.colorSpace=care.colorSpace=T.SRGBColorSpace;
+const care=tex(512,740,(g,w,h)=>{g.fillStyle='#f7f7f5';g.fillRect(0,0,w,h);g.fillStyle='#111';g.textAlign='center';g.font='900 64px Arial';g.fillText('OBLIQUE',w/2,85);
+  const q=$('#qr canvas');if(q){g.imageSmoothingEnabled=false;g.drawImage(q,76,130,360,360)}
+  g.font='30px Arial';g.fillText('SCANNEZ-MOI',w/2,545);g.font='26px Arial';g.fillText('Laver à 30 °C, sur l\'envers',w/2,615);g.fillText('Pas de sèche-linge',w/2,655)});
+collarTag.colorSpace=care.colorSpace=T.SRGBColorSpace;
 
-// ---------- Tissu : l'avant et l'arrière bougent ensemble, ils ne se traversent pas ----------
-function fabric(opts,U){const m=new T.MeshPhysicalMaterial({roughness:.88,side:T.DoubleSide,envMapIntensity:.65,...opts});
+// ---------- Tissu : ondulation, et pli du côté qui se retourne pour montrer l'étiquette ----------
+function fabric(opts,U){const m=new T.MeshPhysicalMaterial({roughness:1,specularIntensity:.2,side:T.DoubleSide,envMapIntensity:.3,...opts});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
-    s.vertexShader=`uniform float uT,uA,uW;
-float wv(vec2 p){float k=smoothstep(.95,-1.1,p.y);return uA*k*(.6*sin(p.y*3.4+uT*1.7+p.x*1.4)+.4*sin(p.x*4.2-uT*1.2+p.y*2.1));}
+    s.vertexShader=`uniform float uT,uA,uW,uF;
+const float FY=-.8;
+float wv(vec2 p){float k=1.-smoothstep(-1.1,.95,p.y);return uA*k*(.6*sin(p.y*2.4+uT*1.2+p.x*1.1)+.4*sin(p.x*3.1-uT*.8+p.y*1.6));}
+float foldA(vec3 p){float side=(1.-smoothstep(.12,.26,abs(p.z)))*(1.-smoothstep(-.4,-.25,p.x));return uF*2.65*side*(1.-smoothstep(FY-.09,FY+.01,p.y));}
 `+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-float e0=.01,h0=wv(position.xy);objectNormal.xy-=vec2(wv(position.xy+vec2(e0,0.))-h0,wv(position.xy+vec2(0.,e0))-h0)/e0*objectNormal.z;objectNormal=normalize(objectNormal);`)
+float e0=.01,h0=wv(position.xy);objectNormal.xy-=vec2(wv(position.xy+vec2(e0,0.))-h0,wv(position.xy+vec2(0.,e0))-h0)/e0*objectNormal.z;
+float fa=foldA(position),fc=cos(fa),fs=sin(fa);
+objectNormal.xy=vec2(objectNormal.x*fc+objectNormal.y*fs,-objectNormal.x*fs+objectNormal.y*fc);objectNormal=normalize(objectNormal);`)
     .replace('#include <begin_vertex>',`#include <begin_vertex>
-float k0=smoothstep(.95,-1.1,position.y);transformed.z+=h0+uW*k0*k0;`)};
-  m.customProgramCacheKey=()=>'oblique';return m}
+if(fa>0.){float px=-.765*sqrt(max(0.,1.-position.z*position.z/.0784));vec2 r=vec2(position.x-px,position.y-FY);
+transformed.xy=vec2(px+r.x*fc+r.y*fs,FY-r.x*fs+r.y*fc);}
+float k0=1.-smoothstep(-1.1,.95,position.y);transformed.z+=h0+uW*k0*k0;`)};
+  m.customProgramCacheKey=()=>'oblique2';return m}
 function shirt(i,full){
-  const U={uT:{value:0},uA:{value:.05},uW:{value:0}},g=new T.Group(),dark=j=>j==0;
-  const m=fabric({color:P[i].c,bumpMap:knit,bumpScale:.35,sheen:.35,sheenRoughness:.6},U);
+  const U={uT:{value:0},uA:{value:.04},uW:{value:0},uF:{value:0}},g=new T.Group(),dark=j=>j==0;
+  const m=fabric({color:P[i].c,bumpMap:knit,bumpScale:.6,sheen:.5,sheenRoughness:.9,sheenColor:new T.Color('#777')},U);
   const l=fabric({map:dark(i)?logoDark:logoLight,transparent:true,depthWrite:false,side:T.FrontSide},U);
   g.add(new T.Mesh(cloth,m),new T.Mesh(gLogo,l));
-  if(full)g.add(new T.Mesh(gCare,fabric({map:care},U)),new T.Mesh(gNeck,fabric({map:collarTag},U)));
+  if(full){const tag=new T.Mesh(gCare,fabric({map:care},U));tag.visible=false;g.userData.tag=tag;g.add(tag,new T.Mesh(gNeck,fabric({map:collarTag},U)))}
   g.traverse(o=>o.frustumCulled=false);
-  g.userData={U,set:j=>{m.color.set(P[j].c);l.map=dark(j)?logoDark:logoLight}};return g}
+  Object.assign(g.userData,{U,set:j=>{m.color.set(P[j].c);l.map=dark(j)?logoDark:logoLight}});return g}
 const hero=shirt(0,true);scene.add(hero);
 
 // ---------- Rangée sans fin ----------
 const N=innerWidth<700?13:21,GAP=.68,ANG=1.02,row=new T.Group(),items=[];
-for(let i=0;i<N;i++){const s=shirt(i%4,false);s.userData.slot=i;s.userData.a=0;s.userData.v=0;s.userData.col=i%4;row.add(s);items.push(s)}
+for(let i=0;i<N;i++){const s=shirt(i%4,false);s.userData.slot=i;s.userData.a=0;s.userData.v=0;row.add(s);items.push(s)}
 scene.add(row);
 
-// Poses, une par section. Les dernières sont plus inclinées pour la rangée.
-const Z=[{t:[0,-.05],s:1,r:0,o:0},{t:[0,.72],s:2.3,r:-.25,o:1},{t:[.1,.1],s:3.1,r:.3,o:1},{t:[-.33,-.92],s:3.3,r:.35,o:1},{t:[0,0],s:1.15,r:PI,o:1},{t:[0,0],s:1.1,r:2*PI-.35,o:0},{t:[0,-5],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0}];
+// Poses, une par section. La 4e montre le côté gauche, où le tissu se plie.
+const Z=[{t:[0,-.05],s:1,r:0,o:0},{t:[0,.72],s:2.3,r:-.25,o:1},{t:[.1,.1],s:3.1,r:.3,o:1},{t:[-.77,-.68],s:2.5,r:1.3,o:1},{t:[0,0],s:1.15,r:PI,o:1},{t:[0,0],s:1.1,r:2*PI-.35,o:0},{t:[0,-5],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0},{t:[0,-6],s:1,r:2*PI,o:0}];
 const secs=$$('main section');let cen=[],W=1,H=1;
 function size3(){W=innerWidth;H=innerHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.position.z=W/H<.8?8.2:6;cam.updateProjectionMatrix();cen=secs.map(s=>s.offsetTop+s.offsetHeight/2)}
 addEventListener('resize',size3);addEventListener('load',size3);size3();
 function index(){const y=scrollY+H/2;if(y<=cen[0])return 0;for(let i=1;i<cen.length;i++)if(y<cen[i])return i-1+(y-cen[i-1])/(cen[i]-cen[i-1]);return cen.length-1}
-const mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),mod=(a,n)=>((a%n)+n)%n;
-let intro=calm?1:0,go=false,swap=1,done=true,mx=0,my=0,pvx=0,last=performance.now(),sy0=scrollY,vel=0,sm=0,travel=0,lastSec=0;
+const mix=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*k*(k*(6*k-15)+10),mod=(a,n)=>((a%n)+n)%n;
+let intro=calm?1:0,go=false,swap=1,done=true,mx=0,my=0,lx=0,ly=0,pvx=0,last=performance.now(),sy0=scrollY,vel=0,aim=0,sm=0,fold=0,travel=0,lastSec=0;
 // Boucle : en bas de page, écran noir, retour en haut, puis le t-shirt réapparaît
 const fade=$('#fade');let looping=false;
-function loopBack(){if(looping)return;looping=true;fade.classList.add('on');setTimeout(()=>{scrollTo({top:0,behavior:'auto'});hero.userData.set(cur);setTimeout(()=>{fade.classList.remove('on');looping=false},200)},1300)}
+function loopBack(){if(looping)return;looping=true;fade.classList.add('on');setTimeout(()=>{scrollTo({top:0,behavior:'instant'});sy0=0;vel=0;aim=sm=0;lastSec=0;fold=0;hero.userData.set(cur);if(!calm)intro=0;setTimeout(()=>{fade.classList.remove('on');looping=false},250)},1700)}
 addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight;if(entered&&scrollY>=max-4&&scrollY>sy0-1)loopBack()},{passive:true});
 addEventListener('intro',()=>go=true);addEventListener('swap',()=>{swap=0;done=false});
 addEventListener('pointermove',e=>{const x=e.clientX/W*2-1;pvx+=(x-mx);mx=x;my=e.clientY/H*2-1});
 function frame(now){
   requestAnimationFrame(frame);if(document.hidden)return;
-  const dt=Math.min(.033,Math.max(.001,(now-last)/1000));last=now;const t=now/1000;
-  vel=mix(vel,(scrollY-sy0)/H/dt,.12);sy0=scrollY;const vv=T.MathUtils.clamp(vel,-3,3);
-  if(go)intro=Math.min(1,intro+dt/2.4);
-  if(swap<1)swap=Math.min(1,swap+dt/1.2);
+  const dt=Math.min(.033,Math.max(.001,(now-last)/1000));last=now;const t=now/1000,sl=r=>calm?1:1-Math.exp(-dt*r);
+  vel=mix(vel,T.MathUtils.clamp((scrollY-sy0)/H/dt,-3,3),1-Math.exp(-dt*3));sy0=scrollY;const vv=vel;
+  if(go&&!looping)intro=Math.min(1,intro+dt/4.2);
+  if(swap<1)swap=Math.min(1,swap+dt/2.6);
   if(!done&&swap>=.5){hero.userData.set(cur);done=true}
-  sm=mix(sm,index(),calm?1:1-Math.exp(-dt*3.5));
+  // Double lissage : départ et arrivée en douceur
+  aim=mix(aim,index(),sl(4));sm=mix(sm,aim,sl(3));lx=mix(lx,mx,sl(2.2));ly=mix(ly,my,sl(2.2));
   const near=Math.round(sm);if(near!=lastSec){lastSec=near;play('section')}
   const i=Math.min(Z.length-2,Math.floor(sm)),k=ease(sm-i),a=Z[i],b=Z[i+1];
-  const s=mix(a.s,b.s,k),o=mix(a.o,b.o,k),mob=W<700,I=1-Math.pow(1-intro,3),burst=Math.sin(swap*PI);
-  const ry=mix(a.r,b.r,k)+(calm?0:mx*.12+Math.sin(t*.35)*.04)+(1-I)*-2.4+(swap<1?ease(swap)*2*PI:0);
+  const s=mix(a.s,b.s,k),o=mix(a.o,b.o,k),mob=W<700,I=ease(intro),burst=Math.sin(swap*PI);
+  const ry=mix(a.r,b.r,k)+(calm?0:lx*.1+Math.sin(t*.25)*.03)+(1-I)*-1.6+(swap<1?ease(swap)*2*PI:0);
   const tx=mix(a.t[0],b.t[0],k),ty=mix(a.t[1],b.t[1],k);
-  hero.scale.setScalar(s*(.6+.4*I)*(1-.12*burst));
-  hero.rotation.set(calm?0:my*.04,ry,0);
-  hero.position.set(-tx*Math.cos(ry)*s+o*(mob?0:.85),-ty*s+o*(mob?.75:0)+(1-I)*-3.2,0);
+  hero.scale.setScalar(s*(.75+.25*I)*(1-.06*burst));
+  hero.rotation.set(calm?0:ly*.03,ry,0);
+  hero.position.set(-tx*Math.cos(ry)*s+o*(mob?0:.85),-ty*s+o*(mob?.75:0)+(1-I)*-2.6,0);
   hero.visible=sm<6.3;
-  const u=hero.userData.U;u.uT.value=calm?0:t*.6;u.uA.value=calm?.02:.03+.06*(1-I)+.06*burst+Math.min(.03,Math.abs(vv)*.02);u.uW.value=calm?0:vv*-.03;
-  // Rangée : chaque vêtement pousse ses voisins, mouvement plus lent
+  // Le tissu se soulève à l'approche de la section, puis se referme
+  fold=mix(fold,T.MathUtils.smoothstep(1-Math.abs(sm-3),.45,.92),sl(2));
+  const u=hero.userData.U;hero.userData.tag.visible=fold>.02;u.uF.value=fold;
+  u.uT.value=calm?0:t*.45;u.uA.value=calm?.015:(.025+.035*(1-I)+.03*burst+Math.min(.02,Math.abs(vv)*.012))*(1-.7*fold);u.uW.value=calm?0:vv*-.02;
+  // Rangée : chaque vêtement pousse ses voisins, en douceur
   row.visible=sm>5.05&&sm<7;row.position.y=(sm-6)*4.6;
   if(row.visible){
-    travel+=(calm?0:dt*.14)+vv*dt*.5;const L=N*GAP;
+    travel+=(calm?0:dt*.09)+vv*dt*.3;const L=N*GAP;
     for(const q of items){q.position.x=mod(q.userData.slot*GAP-travel,L)-L/2}
     const line=[...items].sort((m,n)=>m.position.x-n.position.x),half=Math.tan(cam.fov*PI/360)*cam.position.z*cam.aspect;
     line.forEach((q,j)=>{const d=q.userData,l=line[j-1]?.userData.a??d.a,r=line[j+1]?.userData.a??d.a;
-      const dist=q.position.x-mx*half,touch=Math.exp(-dist*dist*1.6);
-      d.f=-14*d.a+22*(l+r-2*d.a)-4*d.v+(calm?0:touch*pvx*50+vv*.4)});
-    line.forEach((q,j)=>{const d=q.userData;d.v+=d.f*dt;d.a=T.MathUtils.clamp(d.a+d.v*dt,-.28,.28);
-      q.rotation.set(0.18,ANG+d.a*.35,0);q.position.z=0;q.position.y=calm?0:Math.sin(q.position.x*.9+t*.4)*.04;q.scale.set(1,1,.72);
-      d.U.uT.value=calm?0:t*.5-q.position.x*.25;d.U.uA.value=calm?.01:.02;d.U.uW.value=d.a*.3});
+      const dist=q.position.x-lx*half,touch=Math.exp(-dist*dist*1.6);
+      d.f=-7*d.a+14*(l+r-2*d.a)-4.5*d.v+(calm?0:touch*pvx*22+vv*.2)});
+    line.forEach(q=>{const d=q.userData;d.v+=d.f*dt;d.a=T.MathUtils.clamp(d.a+d.v*dt,-.28,.28);
+      q.rotation.set(.18,ANG+d.a*.35,-.12);q.position.z=0;q.position.y=calm?0:Math.sin(q.position.x*.9+t*.3)*.03;q.scale.set(1,1,.72);
+      d.U.uT.value=calm?0:t*.4-q.position.x*.25;d.U.uA.value=calm?.01:.018;d.U.uW.value=d.a*.3});
   }
-  pvx*=.8;R.render(scene,cam)}
+  pvx*=Math.exp(-dt*8);R.render(scene,cam)}
 window.ready3d=true;requestAnimationFrame(frame);
 </script>
 </body>
