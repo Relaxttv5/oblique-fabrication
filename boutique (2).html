@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBLIQUE — Collection 01</title>
+<style>
+
+*{box-sizing:border-box;margin:0}
+:root{--bg:#e9e4dc;--ink:#15140f}
+body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background 1.8s ease;overflow-x:hidden}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:1px solid currentColor;border-radius:99px;padding:11px 20px;transition:background .25s,color .25s,border .25s}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2456ff;outline-offset:3px}
+button.full{background:var(--ink);color:#fff;border-color:var(--ink)}
+header{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:16px 4vw}
+header b{font-size:22px;letter-spacing:-.04em;margin-right:auto}
+header button{padding:8px 14px;font-size:14px;background:#ffffff80}
+section{position:relative;min-height:150vh;padding:0 6vw;display:flex;align-items:center}
+.txt{position:relative;z-index:2;max-width:400px}
+h1,h2{font-weight:800;letter-spacing:-.05em;line-height:.92;text-transform:uppercase}
+h2{font-size:clamp(36px,5vw,72px);margin-bottom:18px}
+p{line-height:1.5}
+#hero{min-height:100vh;align-items:flex-end;padding-bottom:5vh}
+#hero h1,.giant{position:absolute;z-index:0;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:19vw;white-space:nowrap}
+.bar{position:relative;z-index:2;width:100%;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dot{width:34px;height:34px;padding:0;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+.dot[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+#etiq{min-height:200vh}
+#rang{min-height:200vh;align-items:flex-start}
+#rang h2{position:sticky;top:90px;z-index:2}
+#fab{gap:6vw;flex-wrap:wrap;align-content:center}
+#qr{position:relative;z-index:2;background:#fff;padding:20px;border-radius:12px;line-height:0}
+#faq{z-index:2;background:var(--ink);color:#fff;min-height:100vh;display:block;padding-top:14vh;padding-bottom:8vh}
+details{border-top:1px solid #fff5;padding:22px 0;max-width:800px}
+summary{font-size:20px;cursor:pointer}details p{padding-top:12px;opacity:.8}
+.panel{position:fixed;z-index:8;top:0;right:0;bottom:0;width:min(400px,100%);background:#fff;padding:26px;transform:translateX(100%);visibility:hidden;transition:.7s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:16px;overflow:auto}
+.panel.on{transform:none;visibility:visible}
+.panel a{font-size:28px;font-weight:700;color:inherit;text-decoration:none}
+.item{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ddd;padding:10px 0}
+.size[aria-pressed=true]{background:var(--ink);color:#fff}
+#gate{position:fixed;inset:0;z-index:10;background:var(--ink);color:#fff;display:flex;flex-direction:column;gap:26px;align-items:center;justify-content:center;transition:opacity 1.4s ease,visibility 1.4s}
+#gate.off{opacity:0;visibility:hidden}#gate h2{font-size:14vw;margin:0}
+#gate .full{background:#fff;color:#000}
+#fade{position:fixed;inset:0;z-index:9;background:#000;opacity:0;pointer-events:none;transition:opacity 1.6s ease}
+#fade.on{opacity:1}
+#info{position:fixed;z-index:6;top:66px;left:4vw;font:12px "Helvetica Neue",Arial,sans-serif;opacity:.7;pointer-events:none}
+#err{position:fixed;z-index:9;bottom:0;left:0;right:0;background:#a40000;color:#fff;padding:12px;display:none}
+@media(max-width:700px){section{align-items:flex-end;padding-bottom:12vh}.txt{background:#ffffffb8;padding:18px;border-radius:14px}header button{padding:7px 10px}}
+
+html{scroll-behavior:smooth}button:hover{background:var(--ink);color:#fff;border-color:var(--ink)}#info{pointer-events:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="gate"><h2>OBLIQUE</h2><button class="full" id="enter">Entrer</button></div>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="fade" aria-hidden="true"></div>
+<header><b>OBLIQUE</b><button id="snd" aria-pressed="true">Son : oui</button><button id="cartB">Panier (0)</button><button id="menuB">Menu</button></header>
+<div id="info" role="status">Chargement du modèle 3D…</div>
+<main>
+<section id="hero"><h1>OBLIQUE</h1><div class="bar"><div><strong id="name"></strong><br><span>Prix à définir</span></div><div class="row"><button id="prev" aria-label="T-shirt précédent">←</button><span class="row" id="dots"></span><button id="next" aria-label="T-shirt suivant">→</button></div><div class="row"><span class="row" id="sizes"></span><button class="full add">Ajouter au panier</button></div></div></section>
+<section><div class="txt"><h2>Le col</h2><p>Une côte épaisse qui garde sa ligne. Texte provisoire.</p></div></section>
+<section><div class="txt"><h2>La matière</h2><p>Un jersey dense, 240 g/m² (provisoire), dont on voit la maille de près.</p></div></section>
+<section id="etiq"><div class="txt"><h2>À l'intérieur</h2><p>Soulevez le tissu : l'étiquette d'entretien est cousue à l'intérieur, sur le côté. Son QR code ouvre la fiche de fabrication.</p></div></section>
+<section><div class="txt"><h2>Le dos</h2><p>Une coupe ample et des épaules tombantes, pensées pour le mouvement.</p></div></section>
+<section><div class="giant">EN BIAIS</div></section>
+<section id="rang"><h2>Collection<br>sans fin</h2></section>
+<section id="fab"><div class="txt"><h2>Sa fabrication</h2><p>Scannez le code pour découvrir la conception, la matière et l'entretien.</p><br><a href="index.html">Ouvrir la fiche de fabrication</a></div><div id="qr"></div></section>
+<section id="faq"><h2>Questions</h2><details><summary>Quelle taille choisir ?</summary><p>Coupe oversize. Guide des tailles à compléter.</p></details><details><summary>Comment le laver ?</summary><p>À 30 °C, sur l'envers, sans sèche-linge (provisoire).</p></details><details><summary>Où est-il fabriqué ?</summary><p>Information à définir.</p></details><br><button id="top">Revenir au début</button></section>
+</main>
+<aside class="panel" id="menu" aria-label="Menu"><button class="close">Fermer</button><a href="#hero">Collection</a><a href="#rang">La rangée</a><a href="#fab">Fabrication</a><a href="#faq">Questions</a></aside>
+<aside class="panel" id="cart" aria-label="Panier"><button class="close">Fermer</button><h2>Panier</h2><div id="items"></div><p>Démonstration : aucun paiement n'est possible.</p></aside>
+<div id="err" role="alert">La 3D n'a pas pu se charger. Vérifiez la connexion ou essayez un autre navigateur.</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// ---------- Interface, panier et sons (fonctionne même sans 3D) ----------
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const P=[{n:'CHROMA / 01',c:'#f1eee6',bg:'#b9c4c9'},{n:'CHROMA / 02',c:'#d8432b',bg:'#efc9b8'},{n:'CHROMA / 03',c:'#2848b8',bg:'#bccbed'},{n:'CHROMA / 04',c:'#24262a',bg:'#d6d2c8'}];
+const S={menu:'Ouverture du menu',swap:"Passage d'une pièce à l'autre, de CHROMA",add:'ajout panier',section:'arriver nouveaux menu section',arrow:'changement fleche',pick:'choix de tshirt',del:'retrait panier',click:'survol clique'};
+const VOL={menu:.2,swap:.16,add:.25,section:.1,arrow:.18,pick:.18,del:.22,click:.12,ambient:.09};
+const url=n=>encodeURIComponent(n)+'.mp3',A={};
+for(const k in S){A[k]=new Audio(url(S[k]));A[k].volume=VOL[k]}
+const amb=new Audio(url('ambiant'));amb.loop=true;amb.volume=VOL.ambient;
+let on=true,entered=false,cur=0,size='M',cart=[];
+const play=k=>{if(!on||!entered)return;A[k].currentTime=0;A[k].play().catch(()=>{})};
+const ambient=()=>{on&&entered&&!document.hidden?amb.play().catch(()=>{}):amb.pause()};
+document.addEventListener('visibilitychange',ambient);
+document.body.style.overflow='hidden';
+$('#enter').onclick=()=>{entered=true;$('#gate').classList.add('off');document.body.style.overflow='';ambient();play('section');dispatchEvent(new Event('intro'))};
+$('#snd').onclick=e=>{on=!on;e.target.textContent='Son : '+(on?'oui':'non');e.target.setAttribute('aria-pressed',on);ambient()};
+function select(i,s){cur=(i+P.length)%P.length;$('#name').textContent=P[cur].n;document.body.style.setProperty('--bg',P[cur].bg);$$('.dot').forEach((d,j)=>d.setAttribute('aria-pressed',j==cur));dispatchEvent(new CustomEvent('colorchange',{detail:cur}));if(s){play(s);dispatchEvent(new Event('swap'))}}
+P.forEach((p,i)=>{const b=document.createElement('button');b.className='dot';b.style.background=p.c;b.setAttribute('aria-label',p.n);b.onclick=()=>select(i,'pick');$('#dots').append(b)});
+['S','M','L','XL'].forEach(t=>{const b=document.createElement('button');b.className='size';b.textContent=t;b.setAttribute('aria-pressed',t==size);b.onclick=()=>{size=t;$$('.size').forEach(x=>x.setAttribute('aria-pressed',x==b));play('click')};$('#sizes').append(b)});
+$('#prev').onclick=()=>select(cur-1,'arrow');$('#next').onclick=()=>select(cur+1,'arrow');
+let sx=0,sy=0;$('#hero').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('#hero').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-sx,v=e.changedTouches[0].clientY-sy;if(Math.abs(d)>60&&Math.abs(d)>Math.abs(v))select(cur+(d<0?1:-1),'swap')});
+function draw(){$('#cartB').textContent=`Panier (${cart.length})`;const o=$('#items');o.textContent=cart.length?'':'Votre panier est vide.';cart.forEach((x,i)=>{const d=document.createElement('div');d.className='item';d.append(x);const b=document.createElement('button');b.textContent='Retirer';b.onclick=()=>{cart.splice(i,1);play('del');draw()};d.append(b);o.append(d)})}
+const open=id=>{$$('.panel').forEach(p=>p.classList.toggle('on',p.id==id))};
+$('.add').onclick=()=>{cart.push(P[cur].n+' — '+size);play('add');draw();open('cart')};
+$('#cartB').onclick=()=>{play('click');open('cart')};$('#menuB').onclick=()=>{play('menu');open('menu')};
+$$('.close,.panel a').forEach(b=>b.addEventListener('click',()=>{play('click');open()}));
+addEventListener('keydown',e=>{if(e.key=='Escape')open()});
+$('#top').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+select(0);draw();
+try{new QRCode($('#qr'),{text:'https://relaxttv5.github.io/oblique-fabrication/',width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('#qr').textContent='QR indisponible'}
+window.addEventListener('error',e=>{if(e.target&&e.target.type==='module')$('#err').style.display='block'},true);
+setTimeout(()=>{if(!window.ready3d)$('#err').style.display='block'},15000);
+</script>
+<script type="module">
+import * as T from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const R=new T.WebGLRenderer({canvas:$('#c'),alpha:true,antialias:true,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,1.6));R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.03;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,60);cam.position.set(0,0,6.8);
+const pm=new T.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new T.HemisphereLight('#f8fbff','#78818b',1.15));const key=new T.DirectionalLight('#fffaf1',1.7);key.position.set(-3,4,5);scene.add(key);const fill=new T.DirectionalLight('#d9e5ed',.7);fill.position.set(4,1,2);scene.add(fill);const rim=new T.DirectionalLight('#eef4fa',.6);rim.position.set(4,3,-4);scene.add(rim);
+const pal=[{c:'#f1eee6',bg:'#b9c4c9'},{c:'#d8432b',bg:'#efc9b8'},{c:'#2848b8',bg:'#bccbed'},{c:'#24262a',bg:'#d6d2c8'}];
+const root=new T.Group();scene.add(root);const row=new T.Group();scene.add(row);let modelRoot=null,hero=null,shirts=[],label=null,labelMat=null;const crease={value:0};
+let heroMeshes=[];addEventListener('colorchange',e=>{for(const m of heroMeshes)m.color.set(pal[e.detail].c)});
+function setMaterial(mesh,i,heroFlag){mesh.traverse(o=>{if(!o.isMesh)return;o.castShadow=false;o.receiveShadow=false;o.frustumCulled=false;let mats=Array.isArray(o.material)?o.material:[o.material];o.material=mats.map(src=>{const m=src.clone();m.color=new T.Color(pal[i].c);const keepWoven=o.parent?.userData.interiorNeckLabel||o.parent?.userData.sewnLabel;if(!keepWoven)m.color.set(pal[i].c);if(heroFlag&&!keepWoven)heroMeshes.push(m);m.roughness=Math.max(.86,m.roughness||0);m.metalness=0;if(m.normalScale)m.normalScale.set(.12,.12);for(const q of [m.map,m.normalMap,m.roughnessMap])if(q){q.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());q.generateMipmaps=true;q.minFilter=T.LinearMipmapLinearFilter;q.magFilter=T.LinearFilter;}if(heroFlag){m.onBeforeCompile=sh=>{sh.uniforms.uHemFold=crease;sh.vertexShader='uniform float uHemFold;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+float dx=(position.x+.325)/.20;float dy=(position.y+.425)/.16;float mask=exp(-pow(dx,4.0)-pow(dy,4.0));float foldAmt=uHemFold*mask;float angle=foldAmt*1.08;vec2 pivot=vec2(-.325,-.425);vec2 rel=position.xy-pivot;transformed.xy=pivot+vec2(rel.x*cos(angle)-rel.y*sin(angle),rel.x*sin(angle)+rel.y*cos(angle));transformed.z+=foldAmt*.18;transformed.y+=foldAmt*.035;`)};m.customProgramCacheKey=()=>`obliqueHem-v1`;}return m;});});}
+function makeCare(){
+ const c=document.createElement('canvas');c.width=1024;c.height=2048;const x=c.getContext('2d');
+ x.fillStyle='#faf9f5';x.fillRect(0,0,c.width,c.height);x.fillStyle='#171713';x.textAlign='center';
+ x.font='600 78px Arial,sans-serif';x.fillText('OBLIQUE',512,170);x.font='38px Arial,sans-serif';x.fillText('CARE / ENTRETIEN',512,240);
+ const q=$('#qr canvas');if(q){x.imageSmoothingEnabled=false;x.drawImage(q,190,320,644,644)}else{const qr=document.createElement('canvas');new QRCode(qr,{text:'https://relaxttv5.github.io/oblique-fabrication/',width:512,height:512,correctLevel:QRCode.CorrectLevel.M});x.imageSmoothingEnabled=false;x.drawImage(qr,190,320,644,644)}
+ x.font='bold 38px Arial,sans-serif';x.fillText('FICHE DE FABRICATION',512,1030);
+ x.font='34px Arial,sans-serif';x.fillText('LAVER À 30 °C · SUR L’ENVERS',512,1160);x.fillText('BLANCHIMENT INTERDIT',512,1230);
+ x.fillText('COMPOSITION : VOIR FICHE EN LIGNE',512,1340);
+ // Deux pictogrammes uniquement, correspondant aux instructions déjà présentes.
+ x.strokeStyle='#171713';x.lineWidth=9;x.lineCap='round';x.lineJoin='round';
+ x.beginPath();x.moveTo(170,1480);x.lineTo(370,1480);x.lineTo(340,1590);x.quadraticCurveTo(270,1640,200,1590);x.closePath();x.stroke();
+ x.font='bold 54px Arial,sans-serif';x.fillText('30°',270,1570);
+ x.beginPath();x.moveTo(500,1480);x.lineTo(700,1480);x.lineTo(600,1630);x.closePath();x.stroke();x.beginPath();x.moveTo(500,1465);x.lineTo(700,1640);x.stroke();
+ x.font='28px Arial,sans-serif';x.fillText('FABRICATION · CHROMA 01',512,1770);
+ x.strokeStyle='#d7d3cc';x.lineWidth=8;x.strokeRect(8,8,1008,2032);
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;return tex;
+}
+function sewnPatch(w,h,mat,curve=0){
+ const g=new T.BufferGeometry(),pos=[],uv=[],idx=[],nx=20,ny=32;
+ for(let j=0;j<=ny;j++){let v=j/ny,y=(v-.5)*h;for(let i=0;i<=nx;i++){let u=i/nx,x=(u-.5)*w;let z=curve*(1-(2*u-1)**2)+.003*Math.sin(v*Math.PI*2)*Math.sin(u*Math.PI);pos.push(x,y,z);uv.push(u,1-v);}}
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new T.Mesh(g,mat);
+}
+function addStitches(parent,w,h,z,color='#d4cec2'){
+ const mat=new T.MeshStandardMaterial({color,roughness:.9,metalness:0});
+ for(let e of [-1,1]){const pts=[];for(let n=0;n<=28;n++){let t=n/28;pts.push(new T.Vector3(e*w*.42,(t-.5)*h,z+.002));}const line=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),32,.00085,4,false),mat);parent.add(line)}
+ for(let n=0;n<9;n++){let y=(n/8-.5)*h*.82;for(let e of [-1,1]){const st=new T.Mesh(new T.SphereGeometry(.0016,5,4),mat);st.position.set(e*w*.42,y,z+.003);parent.add(st)}}
+}
+function createLabel(){
+ const tex=makeCare(),white=new T.MeshStandardMaterial({color:'#f8f7f3',roughness:.88,side:T.DoubleSide}),print=new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,toneMapped:false});
+ const w=.05,h=.10;label=new T.Group();label.userData.sewnLabel=true;label.position.set(-.325,-.425,.165);label.rotation.y=-.08;
+ const patch=sewnPatch(w,h,white,.004);label.add(patch);
+ const face=sewnPatch(w*.94,h*.94,print,.0042);face.position.z=.002;label.add(face);
+ addStitches(label,w*.94,h*.94,.008);
+ // Top seam/folded catch edge, with subtle thread stitches.
+ const edge=new T.Mesh(new T.BoxGeometry(w*.96,.003,.004),white);edge.position.set(0,.048,.004);label.add(edge);
+ label.visible=false;hero.add(label);
+ // Small interior back-neck woven label, sewn to the collar; it remains hidden by the closed garment.
+ const neckTex=document.createElement('canvas');neckTex.width=512;neckTex.height=256;const cx=neckTex.getContext('2d');cx.fillStyle='#f8f7f3';cx.fillRect(0,0,512,256);cx.fillStyle='#171713';cx.textAlign='center';cx.font='bold 62px Arial';cx.fillText('OBLIQUE',256,105);cx.font='28px Arial';cx.fillText('CHROMA / 01',256,163);const nt=new T.CanvasTexture(neckTex);nt.colorSpace=T.SRGBColorSpace;
+ const ng=new T.Group(),nb=sewnPatch(.105,.052,white,.003),nf=sewnPatch(.101,.050,new T.MeshBasicMaterial({map:nt,side:T.DoubleSide,toneMapped:false}),.0032);ng.position.set(0,.34,.185);nb.position.z=0;nf.position.z=.002;ng.add(nb,nf);addStitches(ng,.105,.052,.004);hero.add(ng);ng.userData.interiorNeckLabel=true;ng.visible=false;label.userData.neckLabel=ng;
+}
+
+let rowCount=0;function fitRow(){if(!modelRoot)return;const n=innerWidth<700?6:17;if(n===rowCount)return;while(row.children.length)row.remove(row.children[0]);shirts=[];for(let i=0;i<n;i++){const q=modelRoot.clone(true);q.position.set(i*.80,0,0);q.scale.multiplyScalar(.42);setMaterial(q,i%4,false);row.add(q);shirts.push(q)}rowCount=n}
+const loader=new GLTFLoader();function loadShirt(){const paths=['tshirt.glb','models/tshirt.glb'];const attempt=i=>loader.load(paths[i],g=>{try{modelRoot=g.scene;modelRoot.updateMatrixWorld(true);const box=new T.Box3().setFromObject(modelRoot),center=box.getCenter(new T.Vector3()),size=box.getSize(new T.Vector3());modelRoot.position.sub(center);modelRoot.scale.setScalar(2.12/size.y);modelRoot.position.y=-.06;hero=modelRoot;root.add(hero);setMaterial(hero,0,true);createLabel();fitRow();$('#info').textContent='';$('#err').style.display='none';window.ready3d=true;window.__threeQA={T,scene,cam,row,hero,shirts,label,getFold:()=>fold,getScrollPos:()=>scrollPos,getWave:()=>wave};}catch(e){console.error(e);$('#info').textContent='Le modèle n’a pas pu être affiché.'}},undefined,e=>{console.error(e);if(i+1<paths.length)attempt(i+1);else{$('#info').textContent='Modèle 3D introuvable.';$('#err').style.display='block'}});attempt(0)};loadShirt();
+let W=innerWidth,H=innerHeight,secs=[],centers=[];function resize(){W=innerWidth;H=innerHeight;fitRow();R.setSize(W,H,false);R.setPixelRatio(Math.min(devicePixelRatio,1.6));cam.aspect=W/H;cam.position.z=W/H<.78?8.2:6.8;cam.updateProjectionMatrix();secs=[...document.querySelectorAll('main section')];centers=secs.map(x=>x.offsetTop+x.offsetHeight/2)}addEventListener('resize',resize);addEventListener('load',resize);resize();
+const mod=(x,n)=>((x%n)+n)%n,mix=(a,b,k)=>a+(b-a)*k,smooth=x=>x*x*(3-2*x);let scrollPos=0,travel=0,fold=0,prev=scrollY,velocity=0,now0=performance.now(),pointer=0,wave=0,rows=[];addEventListener('pointermove',e=>{pointer=e.clientX/W*2-1;wave=1});
+function sectionIndex(){let y=scrollY+H*.52;if(!centers.length)return 0;for(let i=1;i<centers.length;i++)if(y<centers[i])return i-1+(y-centers[i-1])/(centers[i]-centers[i-1]);return centers.length-1}
+const fade=$('#fade');let looping=false;function loopBack(){if(looping)return;looping=true;fade.classList.add('on');setTimeout(()=>{scrollTo({top:0,behavior:'instant'});prev=0;scrollPos=0;fold=0;setTimeout(()=>{fade.classList.remove('on');looping=false},250)},1450)}addEventListener('scroll',()=>{if(entered&&scrollY>=document.documentElement.scrollHeight-innerHeight-3&&scrollY>prev-1)loopBack()},{passive:true});
+function frame(ms){requestAnimationFrame(frame);if(document.hidden)return;let dt=Math.min(.034,Math.max(.001,(ms-now0)/1000));now0=ms;if(!hero){R.render(scene,cam);return;}velocity=(scrollY-prev)/H/dt;prev=scrollY;let idx=sectionIndex();scrollPos+=((idx-scrollPos)*(1-Math.exp(-dt*2.4)));let si=Math.floor(scrollPos),t=smooth(scrollPos-si);let pts=[{x:0,y:0,s:1,r:0},{x:.35,y:.32,s:1.2,r:-.2},{x:-.22,y:.15,s:1.35,r:.22},{x:-.5,y:-.05,s:1.22,r:.9},{x:.18,y:.05,s:1.12,r:Math.PI},{x:0,y:0,s:1,r:Math.PI*2},{x:0,y:-2.2,s:.85,r:Math.PI*2},{x:0,y:-2.3,s:.85,r:Math.PI*2},{x:0,y:-2.3,s:.85,r:Math.PI*2}];let a=pts[Math.min(si,pts.length-2)],b=pts[Math.min(si+1,pts.length-1)];let k=t;let sectionNow=scrollPos;hero.position.x=mix(a.x,b.x,k)+(calm?0:pointer*.035);hero.position.y=mix(a.y,b.y,k);hero.scale.setScalar(mix(a.s,b.s,k));hero.rotation.set(0,mix(a.r,b.r,k)+(calm?0:Math.sin(ms*.00023)*.009),0);const close=smooth(Math.max(0,Math.min(1,(sectionNow-2.65)/.28)))*(1-smooth(Math.max(0,Math.min(1,(sectionNow-3.52)/.35)));cam.position.x=mix(0,-.72,close);cam.position.y=mix(0,-.42,close);cam.position.z=mix(W/H<.78?8.2:6.8,2.15,close);cam.lookAt(mix(0,-.72,close),mix(0,-.42,close),0);
+let target=calm?0:smooth(Math.max(0,Math.min(1,(sectionNow-2.55)/.72)))*(1-smooth(Math.max(0,Math.min(1,(sectionNow-3.5)/.55))));fold+=(target-fold)*(1-Math.exp(-dt*2.0));crease.value=fold;if(label){label.visible=sectionNow>2.72&&sectionNow<3.52&&fold>.18;if(label.userData.neckLabel)label.userData.neckLabel.visible=sectionNow>2.72&&sectionNow<3.52;}
+const rowTarget=sectionNow>5.4&&sectionNow<7.2;row.visible=rowTarget;if(rowTarget){travel+=dt*(calm?.015:.17+Math.abs(velocity)*.045);const spacing=.80,span=shirts.length*spacing;let order=shirts.map((q,i)=>({q,i,x:mod(i*spacing-travel,span)-span/2})).sort((x,y)=>x.x-y.x);for(let j=0;j<order.length;j++){let {q,i,x}=order[j],distance=Math.abs(x-pointer*3.3),phase=i*.24,kick=Math.exp(-distance*distance*1.5)*wave;q.position.x=x;q.position.y=calm?0:Math.sin(ms*.00032+phase)*.012+kick*.012;q.position.z=calm?0:Math.sin(ms*.00032+phase-.6)*.012+kick*.012;q.rotation.set(0,1.08+.025*Math.sin(ms*.00032+phase-.3)+kick*.025,.105+.012*Math.sin(ms*.00032+phase-.6));}wave*=Math.exp(-dt*1.8);}else row.position.y=-4;row.position.y=mix(row.position.y,0,1-Math.exp(-dt*1.4));R.render(scene,cam)}requestAnimationFrame(frame);
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"8607d2a720d14b038279025b2b5a82e5","spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
